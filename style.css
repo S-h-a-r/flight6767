@@ -1,7 +1,7 @@
 /* שמיים, לבן ושמש. אדום רק לקרב */
 @font-face{font-family:Rubik;font-weight:500 900;font-display:swap;src:url(fonts/rubik-hebrew.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:Rubik;font-weight:500 900;font-display:swap;src:url(fonts/rubik-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light;--ink:#12234f;--dim:#5a6a94;--paper:#fff;--sky:#2b9cf2;--deep:#1450b8;--sun:#ffcb2e;--sund:#d98a00;--red:#e2402c;--redd:#a42415;--green:#12a35c;--greend:#0a7440;--line:#d9e3f5;--glass:rgba(12,26,62,.74);--gl:rgba(255,255,255,.2)}
+:root{color-scheme:only light;--ink:#12234f;--dim:#5a6a94;--paper:#fff;--sky:#2b9cf2;--deep:#1450b8;--sun:#ffcb2e;--sund:#d98a00;--red:#e2402c;--redd:#a42415;--green:#12a35c;--greend:#0a7440;--line:#d9e3f5;--glass:rgba(12,26,62,.74);--gl:rgba(255,255,255,.2)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:500 16px/1.4 Rubik,Heebo,Arial,sans-serif;overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation;background:none;padding:0}h1,h2,h3,p{margin:0}svg{width:24px;height:24px;flex:none;display:block}
@@ -128,3 +128,24 @@ body[data-ctl=tilt] .cthr{left:18px}body[data-ctl=tilt] #c-stick{margin-left:70p
 @media (orientation:landscape) and (max-height:520px){#thr-track{min-height:60px}.thr{padding-bottom:18px}.bt #c-side{grid-template-columns:98px 66px;width:auto;direction:ltr}.bt #c-side>*{direction:rtl}#c-ret{grid-area:2/1}.bt #c-side div.sb{grid-area:1/2}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:699px){#s-hangar{padding-left:92px}}
 #toast{pointer-events:none}
+.hold{margin:0;font-weight:800;color:var(--deep)}#load .hold{color:#fff;margin-top:4px}#mp-hold{grid-column:1/-1;text-align:center}#mp-hold:empty{display:none}#mp-hold .hold{color:#0d2c6b;font-size:15px}
+/* לרוחב, המצלמה והפינות המעוגלות בצדדים. הרקע ממלא את כל המסך, ורק כפתורים ומדים זזים פנימה. --e = המרחק הרגיל מהקצה */
+:root{--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--e:8px}
+#ui{padding-left:max(12px,var(--il));padding-right:max(12px,var(--ir))}.list{scroll-padding-inline:12px}
+#modal,#turn{padding-left:max(14px,var(--il));padding-right:max(14px,var(--ir))}#load{padding-left:max(24px,var(--il));padding-right:max(24px,var(--ir))}
+#toast,.objective,#c-msg,#r-msg{max-width:calc(100% - 2*max(24px,var(--il),var(--ir)))}
+.top{left:max(8px,var(--il));right:max(8px,var(--ir))}.side.l{left:max(var(--e),var(--il))}.side.r{right:max(var(--e),var(--ir))}#c-side{left:max(8px,var(--il))}#c-radar{right:max(10px,var(--ir))}
+@media (min-width:700px){:root{--e:18px}}
+@media (orientation:landscape) and (max-height:520px){.deck{padding-left:max(18px,var(--il));padding-right:max(18px,var(--ir))}
+#nav{width:calc(66px + max(12px,var(--il)));padding-left:max(4px,var(--il))}#s-menu{margin:0;max-width:min(430px,100% - 74px)}
+.cthr,.bt .cthr{left:calc(max(18px,var(--il)) + 142px)}body[data-ctl=tilt] .cthr,#s-rescue .recal{left:max(18px,var(--il))}body[data-ctl=tilt] #s-combat .recal{left:calc(max(18px,var(--il)) + 70px)}body[data-ctl=tilt] #s-combat.bt .recal{left:calc(max(18px,var(--il)) + 94px)}
+#c-msl{padding-left:max(10px,var(--il));padding-right:max(10px,var(--ir))}}
+@media (orientation:landscape) and (max-height:520px){.cards{scroll-padding-inline:12px}.cards .mc{scroll-snap-align:start}body[data-ctl=tilt] #s-combat.bt .recal{left:calc(max(8px,var(--il)) + 105px)}}
+/* מסך נמוך במיוחד: סרגל הכתובת של Chrome מוצג */
+@media (orientation:landscape) and (max-height:319px){.deck{padding-bottom:max(6px,env(safe-area-inset-bottom))}#s-flight .deck{height:161px}.cthr{bottom:6px}.side.l{gap:4px}.side.l .sb{min-height:40px}#pfd{height:40px}#radar{width:76px;height:76px}
+#c-side{gap:4px}#c-side .sb{min-height:38px}#s-combat .recal{bottom:152px}}
+@media (orientation:landscape) and (max-height:520px){#s-flight .guide,#s-combat .guide{min-width:0;max-width:min(440px,100% - 2*(max(8px,var(--il),var(--ir)) + 198px))}
+#c-boss{left:auto;transform:none;right:calc(max(10px,var(--ir)) + min(88px,100dvh - 246px) + 8px);top:64px;width:94px}}
+@media (orientation:landscape) and (max-height:319px){#s-combat .recal{bottom:149px}}
+@media (orientation:landscape) and (max-height:319px){.guide{padding:1px 10px 3px}.guide b{font-size:15px}.guide span{font-size:13.5px;line-height:1.2;display:block}}
+#c-msg,#r-msg,#fl-msg{z-index:3}

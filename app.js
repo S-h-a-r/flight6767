@@ -19,7 +19,7 @@ import { angle, full, initView, keepAwake, portrait, touch } from './view.js';
 
 const $ = id => document.getElementById(id), nis = n => Math.round(n).toLocaleString() + ' ₪', KEY = Save.KEY;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fresh = () => ({ name: '', money: 0, cp: 0, xp: 0, owned: [0], plane: 0, livery: {}, liv: { }, fuel: {}, landings: 0, missions: 0, challenges: 0, mission: 0, modes: [], log: [], sound: true, gfx: 'auto', cam: 'chase', best: 0, ctl: 'tilt', sens: 'mid', inv: false, mil: ['uh60', 'f16'], heli: 'uh60', jet: 'f16', seen: [], sorties: 0 });
+const fresh = () => ({ name: '', money: 0, cp: 0, xp: 0, owned: [0], plane: 0, livery: {}, liv: { }, fuel: {}, landings: 0, missions: 0, challenges: 0, mission: 0, modes: [], log: [], sound: true, gfx: 'auto', cam: 'chase', best: 0, ctl: 'tilt', sens: 'mid', inv: false, tz: [0, 0], mil: ['uh60', 'f16'], heli: 'uh60', jet: 'f16', seen: [], sorties: 0 });
 const art = n => (window.__ART && window.__ART[n]) || `art/${n}.webp`;
 const boot = Save.load(fresh); let S = boot.data, fullT = 0;
 const save = () => { if (!Save.store(S, fresh) && Date.now() - fullT > 6e4) { fullT = Date.now(); toast('אין מקום לשמור בדפדפן. השמירה הקודמת לא נמחקה'); } };
@@ -116,8 +116,8 @@ function restoreBox() {
   const l = Save.copies(fresh); $('modal-card').innerHTML = `<h2>שחזור שמירה</h2><p>${l.length ? 'השמירה הנוכחית תישמר בצד, ואפשר יהיה לחזור אליה.' : 'עוד אין גיבוי.'}</p>${copyRows(l)}<button class="btn" id="q1" data-back>חזרה</button>`; wireCopies(l); $('q1').onclick = settings;
 }
 function settings() {
-  const G = { auto: 'אוטומטית', high: 'גבוהה', low: 'חסכונית' }; tilt.set(S); const tiltOn = tilt.on; $('modal-card').innerHTML = `<h2>הגדרות</h2><div class="set">צליל<button class="btn sec" id="snd">${S.sound ? 'פועל' : 'כבוי'}</button></div><div class="set">גרפיקה<button class="btn sec" id="gfx">${G[S.gfx]}</button></div>${touch ? `<div class="set">שליטה במטוס<button class="btn sec" id="ctl">${tiltOn ? 'הטיה' : 'הגה'}</button></div>${tiltOn ? `<div class="set">רגישות ההטיה<button class="btn sec" id="sens">${{ low: 'נמוכה', high: 'גבוהה' }[S.sens] || 'רגילה'}</button></div><div class="set">הטיה קדימה<button class="btn sec" id="inv">${S.inv ? 'אף למעלה' : 'אף למטה'}</button></div>` : ''}` : ''}<div class="set">שם הטייס<button class="btn sec" id="b-name">החלף</button></div><div class="set">שמירה<button class="btn sec" id="b-rest">שחזור</button></div><form class="set" id="code-f"><label for="code">קוד</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="הקלד קוד"></form><p class="hint">${S.landings} נחיתות · ${S.missions} משימות · ${S.sorties} גיחות קרב · שיא נחיתה ${S.best}</p><button class="btn" id="q1" data-back>סגור</button>`; $('modal').hidden = false;
-  $('q1').onclick = () => { $('modal').hidden = true; go(screen); }; $('snd').onclick = () => { S.sound = !S.sound; setSound(S.sound); save(); settings(); }; $('gfx').onclick = () => { S.gfx = { auto: 'high', high: 'low', low: 'auto' }[S.gfx]; save(); setPR(Math.min(1.5, maxPR())); show?.resize(); settings(); }; if (touch) { $('ctl').onclick = () => { tilt.retry(); S.ctl = tiltOn ? 'stick' : 'tilt'; save(); settings(); }; if (tiltOn) { $('sens').onclick = () => { S.sens = { low: 'mid', mid: 'high', high: 'low' }[S.sens] || 'mid'; save(); settings(); }; $('inv').onclick = () => { S.inv = !S.inv; save(); settings(); }; } }
+  const G = { auto: 'אוטומטית', high: 'גבוהה', low: 'חסכונית' }; tilt.set(S); const tiltOn = tilt.on; $('modal-card').innerHTML = `<h2>הגדרות</h2><div class="set">צליל<button class="btn sec" id="snd">${S.sound ? 'פועל' : 'כבוי'}</button></div><div class="set">גרפיקה<button class="btn sec" id="gfx">${G[S.gfx]}</button></div>${touch ? `<div class="set">שליטה במטוס<button class="btn sec" id="ctl">${tiltOn ? 'הטיה' : 'הגה'}</button></div>${tiltOn ? `<div class="set">רגישות ההטיה<button class="btn sec" id="sens">${{ low: 'נמוכה', high: 'גבוהה' }[S.sens] || 'רגילה'}</button></div><div class="set">הטיה קדימה<button class="btn sec" id="inv">${S.inv ? 'אף למעלה' : 'אף למטה'}</button></div><div class="set">המטוס ישר כשהטלפון<button class="btn sec" id="tz" ${tilt.moved ? '' : 'disabled'}>${tilt.moved ? 'חזרה לזקוף' : 'זקוף'}</button></div>` : ''}` : ''}<div class="set">שם הטייס<button class="btn sec" id="b-name">החלף</button></div><div class="set">שמירה<button class="btn sec" id="b-rest">שחזור</button></div><form class="set" id="code-f"><label for="code">קוד</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="הקלד קוד"></form><p class="hint">${S.landings} נחיתות · ${S.missions} משימות · ${S.sorties} גיחות קרב · שיא נחיתה ${S.best}</p><button class="btn" id="q1" data-back>סגור</button>`; $('modal').hidden = false;
+  $('q1').onclick = () => { $('modal').hidden = true; go(screen); }; $('snd').onclick = () => { S.sound = !S.sound; setSound(S.sound); save(); settings(); }; $('gfx').onclick = () => { S.gfx = { auto: 'high', high: 'low', low: 'auto' }[S.gfx]; save(); setPR(Math.min(1.5, maxPR())); show?.resize(); settings(); }; if (touch) { $('ctl').onclick = () => { tilt.retry(); S.ctl = tiltOn ? 'stick' : 'tilt'; save(); settings(); }; if (tiltOn) { $('sens').onclick = () => { S.sens = { low: 'mid', mid: 'high', high: 'low' }[S.sens] || 'mid'; save(); settings(); }; $('inv').onclick = () => { S.inv = !S.inv; save(); settings(); }; $('tz').onclick = () => { S.tz = [0, 0]; save(); settings(); }; } }
   $('b-rest').onclick = restoreBox; $('b-name').onclick = () => { $('modal').hidden = true; $('name').value = S.name; go('name'); };
   // קוד בדיקה למפתח המשחק: פותח את כל המצבים ונותן כסף
   $('code-f').onsubmit = e => { e.preventDefault(); if ($('code').value.trim() !== '6767') { $('code').value = ''; return toast('הקוד לא נכון'); } S.cp = Math.max(S.cp, Cmd.CMD.cp); S.money = Math.max(S.money, 700000); for (const m of MODES) if (!m.invest && !S.modes.includes(m.k)) S.modes.push(m.k); S.clvl = STAGES.length; save(); sfx.good(); $('modal').hidden = true; go('menu'); toast('כל המצבים פתוחים!'); };
@@ -160,7 +160,7 @@ function rMap() {
   $('mp-reg').innerHTML = REGIONS.map(r => o(r[0], r[1], r[0] === M.reg)).join(''); $('mp-from').innerHTML = list(M.from); $('mp-to').innerHTML = list(M.to); $('mp-tod').value = M.tod; $('mp-diff').value = M.diff; $('mp-chal').checked = M.chal; $('mp-chal').disabled = !!M.mode; $('mp-mode').hidden = !M.mode; $('mp-mode').textContent = M.mode ? { emergency: 'אימון חירום: תקלה מובטחת באוויר', supply: 'משימת אספקה: שתי נקודות ניווט ונחיתה' }[M.mode] : '';
   const m = missionNow(); $('mp-mi').textContent = `משימה ${m.n}: ${m.t}`; $('mp-mid').textContent = `${byCode(m.a).name} אל ${byCode(m.b).name} · בונוס 30% לפחות`; const q = quote(), need = q ? q.P.fuel : 0, low = fuel() < need + 3;
   $('mp-info').innerHTML = q ? `<div><span>מרחק</span><b>${Math.round(q.P.km).toLocaleString()} ק״מ</b></div><div><span>זמן טיסה</span><b>כ-${Math.max(3, Math.round(q.P.sec / 60))} דק׳</b></div><div><span>שכר</span><b>${nis(q.base + q.bonus + q.chal)}</b></div><div><span>דלק</span><b class="${low ? 'red' : ''}">${Math.round(fuel())}% · צריך ${Math.round(need)}%</b></div>` : '<p>בחר שדה המראה ושדה נחיתה על המפה או ברשימות</p>';
-  $('mp-fuel').hidden = fuel() >= 100; $('mp-go').disabled = !q || low; $('mp-go').textContent = q && low ? 'צריך לתדלק' : 'התחל טיסה'; requestAnimationFrame(drawMap);
+  tilt.set(S); $('mp-hold').innerHTML = tilt.hold; $('mp-fuel').hidden = fuel() >= 100; $('mp-go').disabled = !q || low; $('mp-go').textContent = q && low ? 'צריך לתדלק' : 'התחל טיסה'; requestAnimationFrame(drawMap);
 }
 function pick(a) { M.mission = false; if (!M.from || M.to) { M.from = a; M.to = null; } else if (a !== M.from) M.to = a; rMap(); }
 
@@ -183,7 +183,7 @@ function rLog() { $('log').innerHTML = S.log.length ? S.log.map(l => `<div class
 function rModes() { $('modes').innerHTML = `<p class="hint">כל נחיתה נותנת לפחות 10 CP, וטיסות ארוכות מאוד נותנות יותר.</p><div class="wide" style="display:grid;gap:12px">${MODES.map(m => modeCard(m, true)).join('')}</div>`; wireModes($('modes')); }
 
 /* --- טיסה --- */
-const busy = (t, f) => { $('load-t').textContent = t; $('load').hidden = false; requestAnimationFrame(() => setTimeout(() => { try { f(); } finally { $('load').hidden = true; if (turned && cur && run) pauseBox('המשחק בהשהיה'); } }, 60)); };
+const busy = (t, f) => { $('load-t').innerHTML = t + (t.startsWith('חוזרים') ? '' : tilt.hold); $('load').hidden = false; requestAnimationFrame(() => setTimeout(() => { try { f(); } finally { $('load').hidden = true; if (turned && cur && run) pauseBox('המשחק בהשהיה'); } }, 60)); };
 let lastCfg = null, q0 = null;
 
 /* --- שמירה באמצע משחק. הטלפון סוגר את הדף ברקע, אז שומרים כל הזמן וממשיכים מאותה נקודה --- */
@@ -194,8 +194,8 @@ function saveRun() {
 function clearRun() { try { localStorage.removeItem(RUN); } catch (e) {} }
 function loadRun() { try { const j = JSON.parse(localStorage.getItem(RUN)); return j && j.d && Date.now() - j.at < 7 * 864e5 ? j : null; } catch (e) { return null; } }
 function pauseBox(t) {
-  if (!cur || !$('modal').hidden) return; window.__stop = true; setSound(false); syncWake(); $('modal-card').innerHTML = `<h2>${t}</h2><p>המשחק מחכה לך בדיוק מאותה נקודה.</p><button class="btn go" id="q1"><svg><use href="#i-play"/></svg>ממשיכים</button><button class="btn sec" id="q2">יציאה לתפריט</button>`; $('modal').hidden = false;
-  $('q1').onclick = () => { $('modal').hidden = true; window.__stop = false; last = performance.now(); audioInit(); setSound(S.sound); tilt.zero(); syncWake(); }; $('q2').onclick = () => { window.__stop = false; leave(); };
+  if (!cur || !$('modal').hidden) return; window.__stop = true; setSound(false); syncWake(); $('modal-card').innerHTML = `<h2>${t}</h2><p>המשחק מחכה לך בדיוק מאותה נקודה.</p>${tilt.hold}<button class="btn go" id="q1"><svg><use href="#i-play"/></svg>ממשיכים</button><button class="btn sec" id="q2">יציאה לתפריט</button>`; $('modal').hidden = false;
+  $('q1').onclick = () => { $('modal').hidden = true; window.__stop = false; last = performance.now(); audioInit(); setSound(S.sound); tilt.gentle(); syncWake(); }; $('q2').onclick = () => { window.__stop = false; leave(); };
 }
 function resumed(d) { cur.restore(d); cur.frame(.001); pauseBox('חזרת לטיסה!'); }
 function resumeRun(j) {
@@ -209,7 +209,7 @@ function askResume() {
 }
 // טיסה שרצה עכשיו באמת, לא בהשהיה ולא במסך סיכום. רק אז המסך נשאר דולק
 const syncWake = () => keepAwake(!!(cur && run && !cur.paused && !document.hidden && !window.__stop && !turned));
-/* --- סיבוב המסך. לאורך: הכול עצור מאחורי "סובב את הטלפון". היפוך לצד השני באמצע טיסה: השהיה, ו"ממשיכים" מכייל --- */
+/* --- סיבוב המסך. לאורך: הכול עצור מאחורי "סובב את הטלפון". היפוך לצד השני באמצע טיסה: השהיה, ו"ממשיכים" מחזיר את השליטה בהדרגה --- */
 let turned = false, side = angle();
 function onTurn() {
   const t = portrait(), a = angle(), flip = a !== side; side = a; if (t !== turned) { turned = t; $('turn').hidden = !t; last = performance.now(); }
@@ -251,7 +251,7 @@ $('f-snd').onclick = () => { S.sound = !S.sound; setSound(S.sound); save(); $('f
 // חלון היציאה. אם כבר פתוח חלון אחר (תדריך, השהיה), "להמשיך" מחזיר אותו כמו שהיה
 function exitBox() {
   const card = $('modal-card'), old = $('modal').hidden ? null : [...card.childNodes], o = cur; o.hold = true; const st = window.__stop; window.__stop = true; syncWake(); card.replaceChildren(); card.innerHTML = '<h2>לצאת מהטיסה?</h2><p>לא תקבל שכר על טיסה שלא הסתיימה.</p><button class="btn" id="q1" data-back>להמשיך לטוס</button><button class="btn danger" id="q2">יציאה</button>'; $('modal').hidden = false;
-  $('q1').onclick = () => { if (old) card.replaceChildren(...old); else $('modal').hidden = true; window.__stop = st; last = performance.now(); tilt.zero(); syncWake(); }; $('q2').onclick = () => { window.__stop = false; leave(); };
+  $('q1').onclick = () => { if (old) card.replaceChildren(...old); else $('modal').hidden = true; window.__stop = st; last = performance.now(); tilt.gentle(); syncWake(); }; $('q2').onclick = () => { window.__stop = false; leave(); };
 }
 for (const id of ['f-exit', 'r-exit', 'c-exit']) $(id).onclick = () => { if ($('modal').hidden) exitBox(); };
 /* --- כפתור "חזור" של הטלפון: מסך אחד אחורה ---
@@ -269,7 +269,7 @@ function syncBack() {
   if (have > want) { shrinking = true; history.go(want - have); } else while (have < want) history.pushState({ back: ++have }, '');
 }
 // יציאה ממסך מלא שלא ביקשנו: לא "חזור". בטיסה השהיה, בתפריט נשארים, והנגיעה הבאה מחזירה למסך מלא
-for (const b of document.querySelectorAll('.recal')) b.onclick = () => { if (!cur) return; sfx.click(); tilt.zero(); cur.msg('כויל. ככה זה ישר', screen === 'rescue' ? true : 'good'); };
+for (const b of document.querySelectorAll('.recal')) b.onclick = () => { if (!cur) return; sfx.click(); const z = tilt.calibrate(); if (!z) return toast('החיישן עוד לא מוכן. נסה שוב'); S.tz = z; tilt.set(S); save(); cur.msg('כויל. ככה זה ישר', screen === 'rescue' ? true : 'good'); };
 const goFull = async () => { if (!await full.enter()) toast('מסך מלא לא זמין כאן. אפשר לשחק גם בלעדיו'); };
 $('b-full').onclick = () => { sfx.click(); full.on ? full.exit() : goFull(); }; $('turn-full').onclick = goFull;
 initView({ lost: () => { if (cur && run) pauseBox('יצאת ממסך מלא'); }, turn: onTurn }); onTurn();

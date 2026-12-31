@@ -5,6 +5,7 @@ import { npc } from './military.js';
 import { unit } from './data.js';
 import { clamp, wrap, rwyLocal } from './sim.js';
 import { sfx, say, tone } from './audio.js';
+import { tilt } from './tilt.js';
 
 const $ = id => document.getElementById(id), hyp = Math.hypot, rnd = Math.random;
 const txt = (id, v) => { const e = $(id); v = String(v); if (e.textContent !== v) e.textContent = v; };
@@ -40,7 +41,7 @@ export class Battle extends Combat {
   get left() { return super.left + (this.att ? 0 : this.rockets + this.s.missiles.filter(m => m.base && !m.dead).length); }
   get total() { return super.total + (this.att ? 0 : this.cfg.b.rockets); }
   brief() {
-    const b = this.cfg.b; $('s-combat').classList.add('bt'); this.modal(`<div class="mart cmd"></div><h2>${this.att ? 'תוקפים את ' : 'מגינים על '}${this.att ? b.zone : b.base}</h2><div class="facts"><div><span>הטייסת שלך</span><b>${b.force.length} כלים</b></div><div><span>כוח האויב</span><b>${b.sams + b.jets + b.helis + (b.boss ? 1 : 0)}</b></div>${this.att ? `<div><span>טילים</span><b>${Object.values(b.ms).reduce((x, y) => x + y, 0)}</b></div>` : `<div><span>חוסן הבסיס</span><b>${this.baseHp}</b></div>`}</div><ul>${this.att ? '<li><b>הטייסת</b> מצטרפת אחרי ההמראה ונלחמת לצידך.</li><li><b>"הגנה אוטומטית"</b> מטיסה במקומך ופותחת את שיגור הטילים.</li><li><b>"נסיגה"</b> מחזירה את כולם. כלי שנהרס אבוד לתמיד.</li><li><b>אחרי הניצחון</b> מזניקים מטוס תובלה שמקים בסיס.</li>' : '<li>האויב מגיע מצפון. עצור אותו לפני שהוא מגיע לבסיס.</li><li>"יירוט" עוצר גם טילים שטסים אל הבסיס.</li><li>בסוף נוחתים בחזרה.</li>'}</ul><button class="btn go" id="q1">ממריאים!</button>`); this.btns({ q1: () => this.modal() });
+    const b = this.cfg.b; $('s-combat').classList.add('bt'); this.modal(`<div class="mart cmd"></div><h2>${this.att ? 'תוקפים את ' : 'מגינים על '}${this.att ? b.zone : b.base}</h2><div class="facts"><div><span>הטייסת שלך</span><b>${b.force.length} כלים</b></div><div><span>כוח האויב</span><b>${b.sams + b.jets + b.helis + (b.boss ? 1 : 0)}</b></div>${this.att ? `<div><span>טילים</span><b>${Object.values(b.ms).reduce((x, y) => x + y, 0)}</b></div>` : `<div><span>חוסן הבסיס</span><b>${this.baseHp}</b></div>`}</div><ul>${this.att ? '<li><b>הטייסת</b> מצטרפת אחרי ההמראה ונלחמת לצידך.</li><li><b>"הגנה אוטומטית"</b> מטיסה במקומך ופותחת את שיגור הטילים.</li><li><b>"נסיגה"</b> מחזירה את כולם. כלי שנהרס אבוד לתמיד.</li><li><b>אחרי הניצחון</b> מזניקים מטוס תובלה שמקים בסיס.</li>' : '<li>האויב מגיע מצפון. עצור אותו לפני שהוא מגיע לבסיס.</li><li>"יירוט" עוצר גם טילים שטסים אל הבסיס.</li><li>בסוף נוחתים בחזרה.</li>'}</ul>${tilt.hold}<button class="btn go" id="q1">ממריאים!</button>`); this.btns({ q1: () => this.modal() });
   }
   bind() {
     super.bind(); const on = (id, f) => { $(id).onclick = () => { if (!this.paused) { sfx.click(); f(); } }; }; on('c-auto', () => this.toggleAuto()); on('c-ret', () => this.askRetreat()); on('m-close', () => this.toggleAuto()); on('m-fire', () => this.fireMsl());

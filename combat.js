@@ -100,12 +100,12 @@ export class Combat {
   }
 
   /* --- ממשק --- */
-  modal(h) { $('modal-card').innerHTML = h || ''; $('modal').hidden = !h; if (h) { this.stick.x = this.stick.y = 0; $('c-knob').style.transform = ''; } else tilt.zero(); this.paused = !!h; }
+  modal(h) { $('modal-card').innerHTML = h || ''; $('modal').hidden = !h; if (h) { this.stick.x = this.stick.y = 0; $('c-knob').style.transform = ''; } else tilt.gentle(); this.paused = !!h; }
   btns(m) { for (const [id, f] of Object.entries(m)) $(id).onclick = () => { sfx.click(); f(); }; }
   brief() {
     const L = this.L, P = stagePay(this.lvl), top = this.cfg.top || 1; this.modal(`<div class="mart jet"></div><h2>שלב ${this.lvl}: ${L.t}</h2><div class="stg">${STAGES.map((q, i) => `<button data-l="${i + 1}" class="${i + 1 === this.lvl ? 'act' : ''}" ${i + 1 > top ? 'disabled' : ''}>${i + 1 > top ? '<svg><use href="#i-lock"/></svg>' : i + 1}${q.boss ? '<em>בוס</em>' : ''}</button>`).join('')}</div>
       <div class="facts"><div><span>מטרות קרקע</span><b>${CC.targets}</b></div><div><span>מטוסי אויב</span><b>${L.foes}${L.boss ? ' + בוס' : ''}</b></div><div><span>פרס</span><b>${P.money.toLocaleString()} ₪</b></div></div>
-      <ul><li><b>המראה:</b> מצערת למעלה, ובמהירות 260 מושכים את ההגה למטה.</li><li><b>תקיפה:</b> מכוונים את האף למטרה, "התבייתות" ואז "שיגור".</li><li><b>הגנה:</b> "יירוט" מרחוק, "התחמקות" כשהטיל קרוב.</li><li><b>סיום:</b> חוזרים, מורידים גלגלים ונוחתים. אפשר גם לנחות באמצע כדי להתחמש.</li></ul><button class="btn go" id="q1">להמראה!</button><button class="btn sec" id="q2">חזרה לתפריט</button>`);
+      <ul><li><b>המראה:</b> מצערת למעלה, ובמהירות 260 מושכים את ההגה למטה.</li><li><b>תקיפה:</b> מכוונים את האף למטרה, "התבייתות" ואז "שיגור".</li><li><b>הגנה:</b> "יירוט" מרחוק, "התחמקות" כשהטיל קרוב.</li><li><b>סיום:</b> חוזרים, מורידים גלגלים ונוחתים. אפשר גם לנחות באמצע כדי להתחמש.</li></ul>${tilt.hold}<button class="btn go" id="q1">להמראה!</button><button class="btn sec" id="q2">חזרה לתפריט</button>`);
     this.btns({ q1: () => { this.cfg.onStage?.(this.lvl); this.modal(); }, q2: () => this.done('exit') }); $('modal-card').querySelectorAll('.stg button').forEach(b => { b.onclick = () => { sfx.click(); this.setLevel(+b.dataset.l); this.brief(); this.ui(); }; });
   }
   msg(t, k = 'bad', ms = 2000) { const e = $('c-msg'); e.textContent = t; e.className = 'hmsg ' + k; e.hidden = false; this.mt = ms / 1000; }

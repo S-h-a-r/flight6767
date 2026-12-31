@@ -18,27 +18,33 @@ export class Smooth {
   next(v, dt) { const k = f => 1 / (1 + 1 / (2 * Math.PI * f * dt)); this.d += ((v - this.p) / dt - this.d) * k(2); this.p = v; return this.v += (v - this.v) * k(2.5 + .15 * Math.abs(this.d)); }
 }
 
-let raw = null, base = null, live = false, silent = 0, dead = false, on = false, sens = 'mid', inv = false, side = 0, warn = () => {};
+const EASE = 1; // שניות עד שליטה מלאה: בתחילת טיסה, אחרי השהיה וכשהטייס האוטומטי מתנתק
+// zero = הזווית שבה המטוס ישר, [גלגול, קדימה]. 0,0 = טלפון זקוף לרוחב, המסך מולך. משתנה רק בכפתור "כייל מחדש"
+let raw = null, zero = [0, 0], flt = null, soft = 0, live = false, silent = 0, dead = false, on = false, sens = 'mid', inv = false, side = 0, warn = () => {};
 const hear = e => { if (e.beta === null || e.gamma === null || e.beta === undefined) return; raw = { b: e.beta, g: e.gamma }; live = true; };
 export const tilt = {
   get on() { return on && !dead; },
-  set(o) { on = touch && o.ctl !== 'stick'; sens = SENS[o.sens] ? o.sens : 'mid'; inv = !!o.inv; document.body.dataset.ctl = this.on ? 'tilt' : 'stick'; },
+  get moved() { return !!(zero[0] || zero[1]); }, // השחקן כייל לזווית משלו
+  get hold() { return this.on ? `<p class="hold">${this.moved ? 'החזק את הטלפון בזווית שכיילת' : 'החזק את הטלפון זקוף, עם המסך מולך'}</p>` : ''; },
+  set(o) { on = touch && o.ctl !== 'stick'; sens = SENS[o.sens] ? o.sens : 'mid'; inv = !!o.inv; zero = Array.isArray(o.tz) && o.tz.length === 2 && o.tz.every(Number.isFinite) ? o.tz : [0, 0]; document.body.dataset.ctl = this.on ? 'tilt' : 'stick'; },
   retry() { dead = false; },
   start(f) { // בתחילת כל טיסה, מתוך לחיצה. f = מה להגיד אם אין חיישן
-    warn = f; silent = 0; live = false; this.zero(); if (!this.on) return; addEventListener('deviceorientation', hear);
+    warn = f; silent = 0; live = false; this.gentle(); if (!this.on) return; addEventListener('deviceorientation', hear);
     try { window.DeviceOrientationEvent?.requestPermission?.().catch(() => {}); } catch (e) {} // באייפון צריך אישור
   },
   stop() { removeEventListener('deviceorientation', hear); },
-  zero() { base = null; }, // הזווית הבאה שתימדד היא האמצע
+  gentle() { flt = null; soft = 0; }, // השליטה חוזרת בהדרגה, בלי קפיצה. נקודת האפס לא זזה
+  calibrate() { if (!this.on || !raw) return null; const m = lean(raw.b, raw.g, angle()); flt = null; return [m.roll, m.fwd].map(v => Math.round(v * 10) / 10); }, // הזווית של עכשיו, לשמירה ב-tz
   // g = מסך הטיסה. null = לא לגעת בהגה: אין הטיה, ההגה או המקלדת בשימוש, או טייס אוטומטי
   steer(g, dt, auto, busy) {
-    if (g.wasAuto && !auto) this.zero(); g.wasAuto = auto; if (!this.on) return null;
+    if (g.wasAuto && !auto) this.gentle(); g.wasAuto = auto; if (!this.on) return null;
     // מחכים למדידה ראשונה בטיסה הזאת. אם אין, אבל פעם הייתה, הטלפון פשוט לא זז (אז אין אירועים) והמדידה הישנה נכונה
     if (!live && (silent += dt) <= 1.5) return null;
     if (!raw) { dead = true; document.body.dataset.ctl = 'stick'; this.stop(); warn(window.isSecureContext ? 'לא נמצא חיישן הטיה. עברנו להגה שעל המסך' : 'הטיה עובדת רק בדף מאובטח. עברנו להגה שעל המסך'); return null; }
-    const now = angle(), m = lean(raw.b, raw.g, base ? side : now);
-    if (!base) { base = { ...m, r: new Smooth(0), f: new Smooth(0) }; side = now; } if (now !== side) return { x: 0, y: 0 }; // המסך התהפך, עד הכיול
-    const r = base.r.next(wrap(m.roll - base.roll), dt), f = base.f.next(wrap(m.fwd - base.fwd), dt); if (auto || busy) return null;
-    return { x: axis(r, ROLL * SENS[sens]), y: axis(f, PITCH * SENS[sens]) * (inv ? 1 : -1) };
+    const now = angle(), m = lean(raw.b, raw.g, now), a = wrap(m.roll - zero[0]), b = wrap(m.fwd - zero[1]);
+    if (now !== side) { side = now; this.gentle(); } // המסך התהפך
+    if (!flt) flt = { r: new Smooth(a), f: new Smooth(b) }; const r = flt.r.next(a, dt), f = flt.f.next(b, dt); if (auto || busy) return null;
+    soft = Math.min(1, soft + dt / EASE); const k = soft * soft * (3 - 2 * soft);
+    return { x: k * axis(r, ROLL * SENS[sens]), y: k * axis(f, PITCH * SENS[sens]) * (inv ? 1 : -1) };
   }
 };
