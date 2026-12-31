@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>טיסת 6767</title>
+<meta name="claude:search" content="משחק טיסה תלת ממדי בעברית, בעיצוב צבעוני של משחק טלפון. ממריאים ונוחתים ב-61 שדות תעופה, קונים מטוסים, יוצאים לחילוץ במסוק ולחמישה שלבי קרב עם מטוסי אויב ובוס, ויש פיקוד צבא אווירי עם מפת כיבושים, האנגר צבאי, מתנה יומית, אתגרים והישגים. 3D flight simulator and fighter jet mission game.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?2">
+<script type="importmap">{"imports":{"three":"./three.min.js"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d98a00"/><circle cx="12" cy="11.3" r="10" fill="#ffcb2e"/><circle cx="12" cy="11.3" r="7.2" fill="none" stroke="#d98a00" stroke-width="1.6"/><path d="M9.2 14.6V8.4h2.6c1.5 0 2.2.8 2.2 2v2.3M14.9 8.2v6.2h-2.6" fill="none" stroke="#a86400" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.5l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3L12 18l-6.5 3.6 1.3-7.3L1.500 9.200l7.300-1z" fill="#ff5fa8" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M10 1.800h4l.6 2.900 2 .9 2.500-1.600 2.800 2.800-1.600 2.500.9 2 2.900.7v4l-2.900.6-.9 2 1.600 2.500-2.800 2.800-2.500-1.600-2 .9-.6 2.900h-4l-.6-2.900-2-.9-2.500 1.600-2.800-2.800 1.600-2.500-.9-2L-.1 15.900v-4l2.900-.6.9-2L2.100 6.800l2.800-2.800 2.500 1.600 2-.9zM12 8.500a4 4 0 100 8 4 4 0 000-8z" transform="translate(1.200 -.500) scale(.9)"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.600" d="M7.500 10V7.500a4.500 4.500 0 019 0V10"/><rect x="4.500" y="10" width="15" height="11" rx="3" fill="currentColor"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500l10 8.700-1.700 2-1.300-1.100V20a1.500 1.500 0 01-1.500 1.500H14V15h-4v6.500H6.500A1.500 1.500 0 015 20v-7.900l-1.300 1.100-1.700-2z"/></symbol>
+<symbol id="i-hangar" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6 3 2 7.500 2 12.500V21h3.500v-8h13v8H22v-8.500C22 7.500 18 3 12 3z"/><path fill="currentColor" d="M7 15h10v1.800H7zM7 18.200h10V20H7z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M12 1.800v5M12 17.200v5M1.800 12h5M17.200 12h5"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="12" cy="12" r="2.300" fill="currentColor"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h12a2.500 2.500 0 012.500 2.500V22H6.500A2.500 2.500 0 014 19.500V3a1 1 0 011-1zm3 5v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500c1.100 0 1.800 1.300 1.800 3v4.600l8.200 5v2.200l-8.200-2.400v4.400l2.400 1.900v1.700L12 21l-4.200.900v-1.700l2.400-1.900v-4.400L2 16.300v-2.200l8.200-5V4.500c0-1.700.700-3 1.800-3z"/></symbol>
+<symbol id="i-heli" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3h18v2h-8v2.200h1.500c4 0 7 2.900 7 6.300 0 1.700-1.300 2.500-3 2.500H11c-2.200 0-3.300-1.200-4-3L3 12.200 1.500 8H3l1.500 2L10 9.500V5H2zM8 18.500h11.500l1.300-1.300 1.400 1.400-1.900 1.900H8z"/></symbol>
+<symbol id="i-jet" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l1.800 5.500v3.200L21.500 17v2l-7.700-2v2.200l2.700 2V23L12 21.800 7.500 23v-1.800l2.700-2V17l-7.700 2v-2l7.700-7.300V6.500z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500l9 3.300v6.400c0 5.300-3.700 9.400-9 11.300-5.300-1.900-9-6-9-11.300V4.800z"/></symbol>
+<symbol id="i-flare" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.300 3.300M15.700 15.700L19 19M19 5l-3.300 3.300M8.300 15.700L5 19"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path fill="currentColor" d="M21.500 2.500c-5-.6-9 1.200-12 5L5 7.800 2.500 11l3.700.8 6 6 .8 3.700 3.200-2.500.3-4.500c3.800-3 5.600-7 5-12zM5.500 15c-2 .5-2.800 3-3 6.500 3.500-.200 6-1 6.500-3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3.500c0-1.200 1.300-1.900 2.300-1.300l12 8.500c.900.600.900 1.900 0 2.600l-12 8.500c-1 .600-2.300-.100-2.300-1.300z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8h8v4H3zM13 8h8v4h-8zM4.500 13.500H11V22H6a1.500 1.500 0 01-1.500-1.500zM13 13.500h6.500v7A1.500 1.500 0 0118 22h-5z"/><path fill="none" stroke="currentColor" stroke-width="2.200" d="M12 8C8 8 5.500 6.500 6 4.300S10.500 2.500 12 8c1.500-5.500 5.500-5.900 6-3.700S16 8 12 8z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2.500v20H5zM8.500 3H20l-3 4.500L20 12H8.500z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" d="M9 4l8 8-8 8"/></symbol>
+</defs></svg>
+<canvas id="gl"></canvas><div id="fog"></div>
+
+<div id="ui">
+  <div id="head" hidden>
+    <button id="back" aria-label="חזרה"><svg><use href="#i-back"/></svg></button>
+    <div class="me" id="me"><b id="m-lvl">1</b><div><strong id="head-t"></strong><div class="bar"><i id="m-xp"></i></div><small id="m-next"></small></div></div>
+    <h1 id="head-h"></h1>
+    <span class="pill"><svg><use href="#i-star"/></svg><b id="h-cp"></b></span><span class="pill"><svg><use href="#i-coin"/></svg><b id="h-money"></b></span>
+    <button id="b-full" class="ib" data-full hidden aria-label="מסך מלא"><svg><use href="#i-full"/></svg></button>
+    <button id="b-set" class="ib" aria-label="הגדרות"><svg><use href="#i-gear"/></svg></button>
+  </div>
+
+  <section class="screen" id="s-name" hidden>
+    <div class="logo big"><span>טיסת</span><b>6767</b></div>
+    <form class="sheet" id="name-form"><label for="name">איך קוראים לך, טייס?</label><input id="name" maxlength="18" autocomplete="off" placeholder="השם שלך"><p class="red" id="name-err" hidden>צריך להקליד שם כדי להמשיך</p><button class="btn go"><svg><use href="#i-play"/></svg>מתחילים</button></form>
+  </section>
+
+  <section class="screen" id="s-menu" hidden>
+    <div class="logo"><span>טיסת</span><b>6767</b></div>
+    <div class="mrow"><button class="ptag" id="m-ptag"><svg><use href="#i-plane"/></svg><span id="m-plane"></span><em>החלף</em></button><button class="ib gift" id="m-gift" aria-label="פרסים"><svg><use href="#i-gift"/></svg><i class="dot" hidden></i></button></div>
+    <div class="cards" id="m-cards"></div>
+    <button class="btn go" id="b-fly"><svg><use href="#i-play"/></svg>טוס עכשיו</button>
+  </section>
+
+  <section class="screen" id="s-hangar" hidden>
+    <div class="tabs" id="hg-tabs"><button data-t="civ"><svg><use href="#i-plane"/></svg>אזרחי</button><button data-t="heli"><svg><use href="#i-heli"/></svg>מסוקי קרב</button><button data-t="jet"><svg><use href="#i-jet"/></svg>מטוסי קרב</button></div>
+    <div class="list" id="hg-liv"></div>
+    <div class="sheet" id="hg-sheet"><div class="hh"><div><h2 id="hg-n"></h2><p id="hg-d"></p></div><small id="hg-r"></small></div><div id="hg-s" class="stats"></div><div class="two"><button class="btn sec" id="hg-fuel">תדלק</button><button class="btn go" id="hg-buy"></button></div></div>
+    <div class="list" id="hg-list"></div>
+  </section>
+
+  <section class="screen" id="s-map" hidden>
+    <div class="scroll">
+      <p class="tagline" id="mp-mode" hidden></p>
+      <div class="mapbox"><canvas id="map" aria-label="מפת שדות תעופה"></canvas><select id="mp-reg" aria-label="אזור במפה"></select></div>
+      <div class="two"><label class="sel">ממריאים מ<select id="mp-from"></select></label><label class="sel">נוחתים ב<select id="mp-to"></select></label></div>
+      <div class="sheet" id="mp-info"></div>
+      <div class="sheet mi hot"><div><b id="mp-mi"></b><small id="mp-mid"></small></div><button class="btn" id="mp-pick">בחר</button></div>
+      <label class="sheet mi"><div><b>טיסה מאתגרת</b><small>2 נקודות ניווט, רוח צד ומערבולות. בונוס 25%</small></div><input type="checkbox" id="mp-chal"></label>
+      <div class="two"><label class="sel">זמן יום<select id="mp-tod"><option value="auto">אוטומטי</option><option value="day">יום</option><option value="sunset">שקיעה</option><option value="night">לילה</option></select></label><label class="sel">רמת קושי<select id="mp-diff"><option value="normal">רגילה</option><option value="hard">קשה, עם תקלות</option></select></label></div>
+      <button class="btn sec" id="mp-fuel">תדלק את המטוס (חינם)</button>
+    </div>
+    <div class="foot"><button class="btn sec" id="mp-clear">נקה</button><button class="btn go" id="mp-go">התחל טיסה</button></div>
+  </section>
+
+  <section class="screen" id="s-modes" hidden><div class="scroll" id="modes"></div></section>
+  <section class="screen" id="s-cmd" hidden>
+    <div class="tabs" id="cmd-tabs"><button data-t="map"><svg><use href="#i-target"/></svg>מפה</button><button data-t="army"><svg><use href="#i-jet"/></svg>צבא</button><button data-t="log"><svg><use href="#i-log"/></svg>יומן</button></div>
+    <div id="cmd-map"><div id="cm-al" hidden></div><div id="cm-sc"><div id="cm-in"><canvas id="cm-c"></canvas><div id="cm-pts"></div></div></div><div class="sheet facts" id="cm-sum"></div><button class="btn go" id="cm-win" hidden>להתחיל מלחמה חדשה וקשה יותר</button><p class="lg"><span class="a">שלך</span><span class="b">אויב</span><span class="c">ממתין להקמה</span></p></div>
+    <div class="scroll" id="cmd-army" hidden></div><div class="scroll" id="cmd-log" hidden></div>
+  </section>
+  <section class="screen" id="s-prize" hidden><div class="scroll" id="prize"></div></section>
+  <section class="screen" id="s-log" hidden><div class="scroll" id="log"></div></section>
+
+  <nav id="nav" hidden><button data-g="menu"><svg><use href="#i-home"/></svg>בית</button><button data-g="hangar"><svg><use href="#i-hangar"/></svg>האנגר</button><button data-g="modes"><svg><use href="#i-target"/></svg>משימות</button><button data-g="prize"><span class="nb"><svg><use href="#i-gift"/></svg><i class="dot" hidden></i></span>פרסים</button><button data-g="log"><svg><use href="#i-log"/></svg>יומן</button></nav>
+</div>
+
+<div class="hud screen" id="s-flight" hidden>
+  <div class="top"><div>מהירות<b><span id="h-spd">0</span> <small>קמ״ש</small></b></div><div>גובה<b><span id="h-alt">0</span> <small>רגל</small></b></div><div>ליעד<b><span id="h-dist">0</span> <small>ק״מ</small></b></div><div>זמן<b id="h-time">0:00</b></div><button id="f-exit">יציאה</button></div>
+  <div class="sub"><button id="f-snd"></button><span id="wx"></span><div class="bar"><i id="prog"></i></div><b id="route-code"></b></div>
+  <div class="guide" id="guide"><b id="g-t"></b><span id="g-s"></span></div>
+  <div class="side l"><button class="sb" id="cam-btn">מצלמה<small id="cam-name"></small></button><button class="sb" id="ap-btn">טייס אוטומטי<small id="ap-v"></small></button><button class="sb" id="warp-btn">האצת זמן<small id="warp-v" dir="ltr"></small></button><canvas id="pfd"></canvas></div>
+  <div class="side r"><div id="radar-box"><button id="radar-tg"><span>מפה</span><b id="hdg" dir="ltr"></b></button><canvas id="radar"></canvas><div class="fuel"><span>דלק</span><b id="fuel-v"></b><div class="bar"><i id="fuel-b"></i></div></div></div></div>
+  <div id="papi" hidden><i></i><i></i><i></i><i></i></div>
+  <div class="hmsg" id="fl-msg" hidden></div><span id="apoff-note" hidden></span>
+  <div id="eng-panel"><header><span>לוח התנעה</span><button id="eng-close">סגור</button></header><div class="sw"><button id="bat">מצבר<i></i></button><button id="pump">דלק<i></i></button></div><div id="eng-list"></div><button class="btn" id="auto-start">התנעה אוטומטית</button></div>
+  <div class="deck">
+    <div class="ctl thr">מצערת<b id="thr-pct" dir="ltr">0%</b><div id="thr-track"><div id="thr-fill"></div><div id="thr-knob"></div></div></div>
+    <div class="mid"><button class="cb" id="eng-open"><i id="eng-led"></i><span id="eng-t"></span></button><button class="cb" id="m-takeoff">המראה</button><button class="cb" id="m-cruise">שיוט</button><button class="cb" id="m-landing">נחיתה</button><button class="cb half" id="gear-btn">גלגלים<small id="gear-v"></small></button><button class="cb half" id="flap-btn">מדפים<small id="flap-v"></small></button><button class="cb half" id="brake-btn"><span id="brake-l">בלמים</span><small id="brake-v"></small></button><button class="cb half" id="light-btn">אורות<small id="light-v"></small></button></div>
+    <div class="ctl yk">הגה<div id="yoke"><div id="yoke-h"></div></div><span class="yt">למטה: אף עולה</span><button class="recal">כייל מחדש</button></div>
+  </div>
+</div>
+
+<div class="hud screen" id="s-rescue" hidden>
+  <div class="warn" id="r-warn" hidden></div><div id="r-ind" dir="ltr"></div>
+  <div class="top"><div>גובה<b><span id="r-alt">0</span> <small>רגל</small></b></div><div>מהירות<b><span id="r-spd">0</span> <small>קמ״ש</small></b></div><div>ליעד<b><span id="r-dst">0</span> <small>ק״מ</small></b></div><div>טילי אויב<b id="r-en" dir="ltr">0/7</b></div><div>שריון<b id="r-hp" dir="ltr"></b></div><button id="r-exit">יציאה</button></div>
+  <div class="objective" id="r-obj"></div><div class="hmsg" id="r-msg" hidden></div>
+  <div class="deck"><button class="recal">כייל מחדש</button><div class="ctl stick" id="r-stick"><div class="knob" id="r-knob"></div></div><div class="rbs"><button class="rb" id="r-land"></button><button class="rb" id="r-int"><svg><use href="#i-shield"/></svg><span>יירוט</span><b id="r-int-t"></b></button><button class="rb" id="r-flare"><svg><use href="#i-flare"/></svg><span>התחמקות</span><b id="r-flare-t"></b></button><button class="rb" id="r-lock"><svg><use href="#i-target"/></svg><span>התבייתות</span><b id="r-lock-t"></b></button><button class="rb" id="r-fire"><svg><use href="#i-rocket"/></svg><span>שיגור</span><b id="r-fire-t"></b></button></div></div>
+</div>
+
+<div class="hud screen" id="s-combat" hidden>
+  <canvas id="c-ov"></canvas><div class="warn" id="c-warn" hidden></div>
+  <div class="top"><div>מהירות<b><span id="c-spd">0</span> <small>קמ״ש</small></b></div><div>גובה<b><span id="c-alt">0</span> <small>רגל</small></b></div><div>מטרות<b id="c-kill" dir="ltr">0/10</b></div><div>שריון<span class="hp" id="c-hp"></span></div><button id="c-exit">יציאה</button></div>
+  <div class="guide" id="c-guide"><b id="c-t"></b><span id="c-s"></span></div><div class="hmsg" id="c-msg" hidden></div>
+  <div id="c-boss" hidden><b>הנשר השחור</b><div class="bar"><i id="c-boss-b"></i></div></div>
+  <canvas id="c-radar"></canvas>
+  <div id="c-side"><button class="sb" id="c-auto">הגנה אוטומטית</button><button class="sb" id="c-ret">נסיגה</button><div class="sb">טייסת<small id="c-sq" dir="ltr"></small></div></div>
+  <div id="c-msl" hidden><header><b>שיגור טילים</b><button id="m-close">חזור להטיס</button></header><canvas id="m-map"></canvas><div id="m-types"></div><button class="btn go" id="m-fire"></button></div>
+  <div class="deck"><div class="ctl cthr"><small id="c-thr-p" dir="auto">0%</small><div id="c-thr"><div id="c-thr-f"></div><div id="c-thr-k"></div></div></div><button class="recal">כייל מחדש</button><div class="ctl stick" id="c-stick"><div class="knob" id="c-knob"></div></div><div class="rbs"><button class="rb" id="c-main"><span id="c-main-t"></span></button><button class="rb" id="c-int"><svg><use href="#i-shield"/></svg><span>יירוט</span><b id="c-int-t"></b></button><button class="rb" id="c-flare"><svg><use href="#i-flare"/></svg><span>התחמקות</span><b id="c-flare-t"></b></button><button class="rb" id="c-lock"><svg><use href="#i-target"/></svg><span>התבייתות</span><b id="c-lock-t"></b></button><button class="rb" id="c-fire"><svg><use href="#i-rocket"/></svg><span>שיגור</span><b id="c-fire-t"></b></button></div></div>
+</div>
+
+<div id="modal" hidden><div id="modal-card"></div></div>
+<div id="toast" hidden></div>
+<div id="turn" hidden><i></i><h2>סובב את הטלפון</h2><p>המשחק עצור ומחכה לך. משחקים לרוחב.</p><button class="btn go" id="turn-full" data-full hidden>מסך מלא לרוחב</button></div>
+<div id="load"><div class="logo big"><span>טיסת</span><b>6767</b></div><div class="lb"><i></i></div><span id="load-t">טוענים את העולם...</span><button class="btn" id="load-r" hidden>נסה שוב</button></div>
+<script>
+// הטעינה נכשלה או נתקעה: הסבר וכפתור. כאן ולא ב-app.js, כי אולי app.js עצמו לא הגיע. app.js קורא ל-bootDone כשהמשחק עלה
+const loadFail = t => { document.getElementById('load-t').textContent = t; document.getElementById('load-r').hidden = false; };
+const loadSlow = setTimeout(loadFail, 20000, 'הטעינה לוקחת יותר מהרגיל. אפשר לחכות או לנסות שוב.');
+const bootDone = () => { clearTimeout(loadSlow); document.getElementById('load-r').hidden = true; };
+document.getElementById('load-r').onclick = () => location.reload();
+</script>
+<script type="module">
+// בביקור בלי service worker הדפדפן עלול לערבב קבצים ישנים ששמר עם חדשים. לכן שואלים קודם את השרת מה השתנה
+const files = ['aircraft', 'app', 'audio', 'battle', 'combat', 'command', 'daily', 'data', 'flight', 'fx', 'gpu', 'keys', 'military', 'rescue', 'save', 'sim', 'three.min', 'tilt', 'trivia', 'view', 'world'];
+let saved = false; try { saved = !!navigator.serviceWorker?.controller; } catch (e) {} // יש אתרים שחוסמים את זה, למשל claude.ai
+if (!saved) await Promise.all(files.map(f => fetch(f + '.js', { cache: 'no-cache' }).then(r => r.arrayBuffer()).catch(() => {})));
+import('./app.js').catch(e => { console.error(e); clearTimeout(loadSlow); loadFail('המשחק לא נטען. בדוק את החיבור לאינטרנט ונסה שוב.'); });
+</script>
+</body>
+</html>
