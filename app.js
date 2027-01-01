@@ -13,6 +13,7 @@ import { buildUnit, animateFighter } from './military.js';
 import { landingScore, clamp } from './sim.js';
 import { audioInit, setSound, sfx } from './audio.js';
 import * as Save from './save.js';
+import * as Theme from './theme.js';
 import { free } from './gpu.js';
 import { tilt } from './tilt.js';
 import { angle, full, initView, keepAwake, portrait, touch } from './view.js';
@@ -22,6 +23,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fresh = () => ({ name: '', money: 0, cp: 0, xp: 0, owned: [0], plane: 0, livery: {}, liv: { }, fuel: {}, landings: 0, missions: 0, challenges: 0, mission: 0, modes: [], log: [], sound: true, gfx: 'auto', cam: 'chase', best: 0, ctl: 'tilt', sens: 'mid', inv: false, tz: [0, 0], mil: ['uh60', 'f16'], heli: 'uh60', jet: 'f16', seen: [], sorties: 0 });
 const art = n => (window.__ART && window.__ART[n]) || `art/${n}.webp`;
 const boot = Save.load(fresh); let S = boot.data, fullT = 0;
+// הערכה לא ב-fresh בכוונה: save.js היה פוסל את כל השמירה בגלל צבע פגום. כאן ערך חסר או פגום פשוט הופך למקורית
+S.theme = Theme.clean(S.theme); Theme.apply(S.theme); // לפני שהתפריט מוצג
 const save = () => { if (!Save.store(S, fresh) && Date.now() - fullT > 6e4) { fullT = Date.now(); toast('אין מקום לשמור בדפדפן. השמירה הקודמת לא נמחקה'); } };
 const plane = () => PLANES[S.plane], fuel = () => S.fuel[S.plane] ?? 100, liv = id => S.livery[id] || 'factory';
 
@@ -123,6 +126,15 @@ function settings() {
   $('code-f').onsubmit = e => { e.preventDefault(); if ($('code').value.trim() !== '6767') { $('code').value = ''; return toast('הקוד לא נכון'); } S.cp = Math.max(S.cp, Cmd.CMD.cp); S.money = Math.max(S.money, 700000); for (const m of MODES) if (!m.invest && !S.modes.includes(m.k)) S.modes.push(m.k); S.clvl = STAGES.length; save(); sfx.good(); $('modal').hidden = true; go('menu'); toast('כל המצבים פתוחים!'); };
 }
 
+/* --- חלון הצבעים. עד "שמור" הבחירה רק מוצגת: S.theme לא משתנה, ולכן ביטול, חזור ורענון מחזירים את השמורה --- */
+function paintTheme(t) { Theme.apply(t); $('cm-c').done = 0; if (screen === 'map') drawMap(); if (screen === 'cmd') Cmd.render(); } // מפת הפיקוד מצוירת פעם אחת ונשמרת, לכן מסמנים שצריך לצייר שוב
+function colorsBox() {
+  const shut = t => { paintTheme(t); $('modal').hidden = true; $('modal').classList.remove('colorwin'); }; $('modal').classList.add('colorwin'); $('modal').hidden = false;
+  Theme.openBox($('modal-card'), { saved: S.theme, paint: paintTheme, cancel: () => shut(S.theme), save: t => {
+    S.theme = t; shut(t); save(); let ok = false; try { ok = JSON.parse(localStorage.getItem(KEY)).theme.id === t.id; } catch (e) {} toast(ok ? 'הצבעים נשמרו' : 'אי אפשר לשמור בדפדפן הזה. הצבעים יישארו עד סגירת המשחק');
+  } });
+}
+
 /* --- האנגר --- */
 let hv = 0, ht = 'civ';
 const sbar = (n, v, p) => `<div><span>${n}<b>${v}</b></span><div class="bar"><i style="width:${Math.max(6, Math.min(100, p))}%"></i></div></div>`;
@@ -146,12 +158,13 @@ function rHangar() {
 const M = { from: null, to: null, reg: 'all', mission: false, chal: false, tod: 'auto', diff: 'normal', mode: null };
 function proj(w, h) { const [, , a, b, c, d] = REGIONS.find(r => r[0] === M.reg), kx = Math.cos((c + d) / 2 * Math.PI / 180 * (M.reg === 'all' ? .4 : 1)), k = Math.min(w / ((b - a) * kx), h / (d - c)), cx = (a + b) / 2, cy = (c + d) / 2; return (lon, lat) => [w / 2 + (lon - cx) * kx * k, h / 2 - (lat - cy) * k]; }
 function drawMap() {
-  const c = $('map'), d = Math.min(2, devicePixelRatio || 1), b = c.getBoundingClientRect(); if (!b.width) return; c.width = b.width * d; c.height = b.height * d; const g = c.getContext('2d'); g.scale(d, d); const w = b.width, h = b.height, P = proj(w, h); g.fillStyle = '#4db4f7'; g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(255,255,255,.22)'; for (let a = -180; a <= 180; a += M.reg === 'all' ? 30 : 10) { const [x] = P(a, 0); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let a = -80; a <= 80; a += M.reg === 'all' ? 20 : 10) { const [, y] = P(0, a); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-  g.fillStyle = '#a5dc7b'; g.strokeStyle = '#f1ffe2'; g.lineWidth = 1; g.beginPath(); for (const { p, a, b: B, c: C, e } of landPolys()) { const [x0, y0] = P(a, e), [x1, y1] = P(B, C); if (x1 < 0 || x0 > w || y1 < 0 || y0 > h || x1 - x0 < .8 && y1 - y0 < .8) continue; for (let i = 0; i < p.length; i += 2) { const [x, y] = P(p[i], p[i + 1]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); } g.fill(); g.stroke();
-  if (M.from && M.to) { g.strokeStyle = '#e2402c'; g.lineWidth = 3.5; g.setLineDash([9, 6]); g.beginPath(); const v = a => { const t = a.lat * Math.PI / 180, o = a.lon * Math.PI / 180; return [Math.cos(t) * Math.cos(o), Math.cos(t) * Math.sin(o), Math.sin(t)]; }, A = v(M.from), B = v(M.to), O = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1)); let px = null; for (let i = 0; i <= 60; i++) { const f = i / 60, k = Math.sin((1 - f) * O) / Math.sin(O), l = Math.sin(f * O) / Math.sin(O), x = A.map((q, n) => q * k + B[n] * l), [X, Y] = P(Math.atan2(x[1], x[0]) * 57.29578, Math.asin(clamp(x[2], -1, 1)) * 57.29578); px !== null && Math.abs(X - px) < w * .5 ? g.lineTo(X, Y) : g.moveTo(X, Y); px = X; } g.stroke(); g.setLineDash([]); }
+  const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue('--m' + n).trim(); // צבעי המפה מהערכה, ראו style.css
+  const c = $('map'), d = Math.min(2, devicePixelRatio || 1), b = c.getBoundingClientRect(); if (!b.width) return; c.width = b.width * d; c.height = b.height * d; const g = c.getContext('2d'); g.scale(d, d); const w = b.width, h = b.height, P = proj(w, h); g.fillStyle = v('sea'); g.fillRect(0, 0, w, h);
+  g.strokeStyle = v('grid'); for (let a = -180; a <= 180; a += M.reg === 'all' ? 30 : 10) { const [x] = P(a, 0); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let a = -80; a <= 80; a += M.reg === 'all' ? 20 : 10) { const [, y] = P(0, a); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.fillStyle = v('land'); g.strokeStyle = v('shore'); g.lineWidth = 1; g.beginPath(); for (const { p, a, b: B, c: C, e } of landPolys()) { const [x0, y0] = P(a, e), [x1, y1] = P(B, C); if (x1 < 0 || x0 > w || y1 < 0 || y0 > h || x1 - x0 < .8 && y1 - y0 < .8) continue; for (let i = 0; i < p.length; i += 2) { const [x, y] = P(p[i], p[i + 1]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); } g.fill(); g.stroke();
+  if (M.from && M.to) { g.strokeStyle = v('red'); g.lineWidth = 3.5; g.setLineDash([9, 6]); g.beginPath(); const vec = a => { const t = a.lat * Math.PI / 180, o = a.lon * Math.PI / 180; return [Math.cos(t) * Math.cos(o), Math.cos(t) * Math.sin(o), Math.sin(t)]; }, A = vec(M.from), B = vec(M.to), O = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1)); let px = null; for (let i = 0; i <= 60; i++) { const f = i / 60, k = Math.sin((1 - f) * O) / Math.sin(O), l = Math.sin(f * O) / Math.sin(O), x = A.map((q, n) => q * k + B[n] * l), [X, Y] = P(Math.atan2(x[1], x[0]) * 57.29578, Math.asin(clamp(x[2], -1, 1)) * 57.29578); px !== null && Math.abs(X - px) < w * .5 ? g.lineTo(X, Y) : g.moveTo(X, Y); px = X; } g.stroke(); g.setLineDash([]); }
   M.pts = AIRPORTS.map(a => { const [x, y] = P(a.lon, a.lat); return { a, x, y }; }); const used = []; g.font = '800 12px Rubik, Arial'; g.textAlign = 'center';
-  const pr1 = a => a === M.from || a === M.to ? 0 : ['TLV', 'JFK', 'LHR', 'HND', 'SYD', 'DXB', 'GIG', 'JNB', 'LAX', 'DEL', 'SIN'].includes(a.code) ? 1 : 2; [...M.pts].sort((a, b) => pr1(a.a) - pr1(b.a)).forEach(({ a, x, y }) => { if (x < 0 || y < 0 || x > w || y > h) return; const s = a === M.from || a === M.to; g.beginPath(); g.arc(x, y, s ? 8 : 4, 0, 7); g.fillStyle = a === M.from ? '#ffcb2e' : a === M.to ? '#ff5238' : '#fff'; g.fill(); g.strokeStyle = '#12234f'; g.lineWidth = 2; g.stroke(); const lx = clamp(x, 16, w - 16), ly = y < 20 ? y + 17 : y - 9; if (!s && used.some(u => Math.abs(u[0] - lx) < 32 && Math.abs(u[1] - ly) < 14)) return; used.push([lx, ly]); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 4; g.strokeText(a.code, lx, ly); g.fillStyle = s ? '#b3200d' : '#12234f'; g.fillText(a.code, lx, ly); });
+  const pr1 = a => a === M.from || a === M.to ? 0 : ['TLV', 'JFK', 'LHR', 'HND', 'SYD', 'DXB', 'GIG', 'JNB', 'LAX', 'DEL', 'SIN'].includes(a.code) ? 1 : 2; [...M.pts].sort((a, b) => pr1(a.a) - pr1(b.a)).forEach(({ a, x, y }) => { if (x < 0 || y < 0 || x > w || y > h) return; const s = a === M.from || a === M.to; g.beginPath(); g.arc(x, y, s ? 8 : 4, 0, 7); g.fillStyle = a === M.from ? '#ffcb2e' : a === M.to ? '#ff5238' : v('dot'); g.fill(); g.strokeStyle = v('ink'); g.lineWidth = 2; g.stroke(); const lx = clamp(x, 16, w - 16), ly = y < 20 ? y + 17 : y - 9; if (!s && used.some(u => Math.abs(u[0] - lx) < 32 && Math.abs(u[1] - ly) < 14)) return; used.push([lx, ly]); g.strokeStyle = v('halo'); g.lineWidth = 4; g.strokeText(a.code, lx, ly); g.fillStyle = s ? v('redt') : v('ink'); g.fillText(a.code, lx, ly); });
 }
 const missionNow = () => { const [a, b, t] = MISSIONS[S.mission % MISSIONS.length]; return { a, b, t, n: S.mission + 1 }; };
 function quote() { if (!M.from || !M.to) return null; const P = plan(M.from, M.to, plane()), base = (400 + P.norm * 4600) * (1 + S.plane * .35), mi = missionNow(), isM = M.mission && mi.a === M.from.code && mi.b === M.to.code; return { P, base, bonus: isM ? Math.max(250, base * .3) : 0, isM, chal: M.chal || M.mode === 'supply' ? base * .25 : 0, cp: Math.max(10, Math.round(P.km / 100)) }; }
@@ -245,7 +258,7 @@ function startCombat(j) { audioInit(); setSound(S.sound); tilt.set(S); tilt.star
 /* --- חיבורים --- */
 const click = (id, f) => { $(id).onclick = () => { audioInit(); setSound(S.sound); sfx.click(); f(); }; };
 $('name-form').onsubmit = e => { e.preventDefault(); const v = $('name').value.trim(); if (!v) { $('name-err').hidden = false; return; } $('name-err').hidden = true; S.name = v; save(); audioInit(); setSound(S.sound); go('menu'); giftBox(); };
-click('b-fly', () => { M.mode = null; go('map'); }); click('back', () => { const m = M.mode; M.mode = null; go(m || screen === 'cmd' ? 'modes' : 'menu'); }); click('b-set', settings); click('m-gift', () => go('prize')); click('m-ptag', () => { ht = 'civ'; hv = S.plane; go('hangar'); });
+click('b-fly', () => { M.mode = null; go('map'); }); click('back', () => { const m = M.mode; M.mode = null; go(m || screen === 'cmd' ? 'modes' : 'menu'); }); click('b-set', settings); click('b-pal', colorsBox); click('m-gift', () => go('prize')); click('m-ptag', () => { ht = 'civ'; hv = S.plane; go('hangar'); });
 document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => { audioInit(); setSound(S.sound); sfx.click(); const g = b.dataset.g; if (g === 'hangar') hv = ht === 'civ' ? S.plane : S[ht]; go(g); }; });
 $('f-snd').onclick = () => { S.sound = !S.sound; setSound(S.sound); save(); $('f-snd').textContent = S.sound ? 'צליל פועל' : 'צליל כבוי'; };
 // חלון היציאה. אם כבר פתוח חלון אחר (תדריך, השהיה), "להמשיך" מחזיר אותו כמו שהיה

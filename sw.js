@@ -4,7 +4,7 @@
 // קובץ חדש במשחק? מוסיפים אותו לרשימה. הבדיקה tests/test_b3_offline.py נכשלת אם שוכחים.
 const FILES = [
   'index.html', 'style.css', 'land.json', 'three.min.js',
-  'aircraft.js', 'app.js', 'audio.js', 'battle.js', 'combat.js', 'command.js', 'daily.js', 'data.js', 'flight.js', 'fx.js', 'gpu.js', 'keys.js', 'military.js', 'rescue.js', 'save.js', 'sim.js', 'tilt.js', 'trivia.js', 'view.js', 'world.js',
+  'aircraft.js', 'app.js', 'audio.js', 'battle.js', 'combat.js', 'command.js', 'daily.js', 'data.js', 'flight.js', 'fx.js', 'gpu.js', 'keys.js', 'military.js', 'rescue.js', 'save.js', 'sim.js', 'theme.js', 'tilt.js', 'trivia.js', 'view.js', 'world.js',
   'fonts/rubik-hebrew.woff2', 'fonts/rubik-latin.woff2',
   'art/ah1.webp', 'art/ah64.webp', 'art/c130.webp', 'art/f15.webp', 'art/f16.webp', 'art/f35.webp', 'art/uh60.webp', 'art/splash.webp',
   'art/k-command.webp', 'art/k-emergency.webp', 'art/k-flight.webp', 'art/k-jet.webp', 'art/k-rescue.webp', 'art/k-supply.webp',
